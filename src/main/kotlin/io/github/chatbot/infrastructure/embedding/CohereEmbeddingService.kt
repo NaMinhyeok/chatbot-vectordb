@@ -1,11 +1,15 @@
 package io.github.chatbot.infrastructure.embedding
 
 import com.cohere.api.Cohere
+import com.cohere.api.core.CohereApiException
 import com.cohere.api.resources.v2.requests.V2EmbedRequest
 import com.cohere.api.types.EmbedInputType
 import io.github.chatbot.domain.Embedding
 import io.github.chatbot.domain.repository.EmbeddingRepository
 import io.github.chatbot.infrastructure.config.CohereProperties
+import io.github.chatbot.infrastructure.support.error.CohereException
+import io.github.chatbot.support.error.CoreException
+import io.github.chatbot.support.error.ErrorType
 import org.springframework.stereotype.Service
 
 @Service
@@ -28,16 +32,23 @@ class CohereEmbeddingService(
     }
 
     private fun requestEmbeddingVectors(texts: List<String>): List<List<Double>> {
-        return cohereClient.v2().embed(
-            V2EmbedRequest.builder()
-                .model(cohereProperties.model)
-                .inputType(EmbedInputType.SEARCH_DOCUMENT)
-                .texts(texts)
-                .build()
-        ).let {
-            it.embeddings.float.orElseThrow {
-                IllegalStateException("Cohere API로부터 임베딩을 받지 못했습니다")
+        try {
+            return cohereClient.v2().embed(
+                V2EmbedRequest.builder()
+                    .model(cohereProperties.model)
+                    .inputType(EmbedInputType.SEARCH_DOCUMENT)
+                    .texts(texts)
+                    .build()
+            ).let {
+                it.embeddings.float.orElseThrow {
+                    IllegalStateException("Cohere API로부터 유효한 응답을 받지 못했습니다.")
+                }
             }
+
+        } catch (e: CoreException) {
+            throw e
+        } catch (e: CohereApiException) {
+            throw CohereException(ErrorType.COHERE_API_ERROR, e.body(), e.statusCode())
         }
     }
 }

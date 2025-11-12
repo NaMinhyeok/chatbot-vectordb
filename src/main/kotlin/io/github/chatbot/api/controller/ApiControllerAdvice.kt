@@ -1,5 +1,6 @@
 package io.github.chatbot.api.controller
 
+import io.github.chatbot.infrastructure.support.error.CohereException
 import io.github.chatbot.support.error.CoreException
 import io.github.chatbot.support.error.ErrorType
 import io.github.chatbot.support.response.ApiResponse
@@ -28,5 +29,16 @@ class ApiControllerAdvice {
     fun handleException(e: Exception): ResponseEntity<ApiResponse<Any>> {
         log.error("Exception : {}", e.message, e)
         return ResponseEntity(ApiResponse.error(ErrorType.DEFAULT_ERROR), ErrorType.DEFAULT_ERROR.status)
+    }
+
+    @ExceptionHandler(CohereException::class)
+    fun cohereException(e: CohereException): ResponseEntity<ApiResponse<Any>> {
+        when (e.errorType.logLevel) {
+            LogLevel.ERROR -> log.error("CohereException statusCode is {} : {}", e.statusCode, e.message, e)
+            LogLevel.WARN -> log.warn("CohereException statusCode is {} : {}", e.statusCode, e.message, e)
+            else -> log.info("CohereException statusCode is {} : {}", e.statusCode, e.message, e)
+        }
+
+        return ResponseEntity(ApiResponse.error(e.errorType, e.data), e.errorType.status)
     }
 }
