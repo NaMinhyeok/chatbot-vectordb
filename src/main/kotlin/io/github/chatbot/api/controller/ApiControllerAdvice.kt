@@ -1,6 +1,7 @@
 package io.github.chatbot.api.controller
 
 import io.github.chatbot.infrastructure.support.error.CohereException
+import io.github.chatbot.infrastructure.support.error.ExternalPineconeException
 import io.github.chatbot.support.error.CoreException
 import io.github.chatbot.support.error.ErrorType
 import io.github.chatbot.support.response.ApiResponse
@@ -37,6 +38,17 @@ class ApiControllerAdvice {
             LogLevel.ERROR -> log.error("CohereException statusCode is {} : {}", e.statusCode, e.message, e)
             LogLevel.WARN -> log.warn("CohereException statusCode is {} : {}", e.statusCode, e.message, e)
             else -> log.info("CohereException statusCode is {} : {}", e.statusCode, e.message, e)
+        }
+
+        return ResponseEntity(ApiResponse.error(e.errorType, e.data), e.errorType.status)
+    }
+
+    @ExceptionHandler(ExternalPineconeException::class)
+    fun pineconeException(e: ExternalPineconeException): ResponseEntity<ApiResponse<Any>> {
+        when (e.errorType.logLevel) {
+            LogLevel.ERROR -> log.error("PineconeException : {}", e.message, e)
+            LogLevel.WARN -> log.warn("PineconeException : {}", e.message, e)
+            else -> log.info("PineconeException : {}", e.message, e)
         }
 
         return ResponseEntity(ApiResponse.error(e.errorType, e.data), e.errorType.status)
