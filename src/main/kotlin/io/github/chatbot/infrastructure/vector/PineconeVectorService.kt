@@ -19,7 +19,7 @@ class PineconeVectorService(
     private val pineconeProperties: PineconeProperties
 ) : VectorRepository {
 
-    private val index: Index = pineconeClient.getIndexConnection(pineconeProperties.indexHost)
+    private val index: Index = pineconeClient.getIndexConnection(pineconeProperties.indexName)
 
     override fun upsert(documents: List<VectorDocument>) {
         require(documents.isNotEmpty()) { "문서 리스트가 비어있습니다" }
