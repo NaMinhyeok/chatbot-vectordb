@@ -1,5 +1,7 @@
 package io.github.chatbot.infrastructure.vector
 
+import com.google.protobuf.Struct
+import com.google.protobuf.Value
 import io.github.chatbot.domain.VectorDocument
 import io.github.chatbot.domain.repository.VectorRepository
 import io.github.chatbot.infrastructure.config.PineconeProperties
@@ -27,6 +29,8 @@ class PineconeVectorService(
                 VectorWithUnsignedIndices(
                     doc.id,
                     doc.vector.map { it.toFloat() },
+                    mapToStruct(doc.metadata),
+                    null
                 )
             }
 
@@ -49,19 +53,33 @@ class PineconeVectorService(
                 null,
                 pineconeProperties.indexName,
                 null,
-                false,
-                false
+                true,
+                true
             )
 
             return results.matchesList.map { match ->
                 VectorDocument(
                     id = match.id,
                     vector = match.valuesList.map { it.toDouble() },
-                    metadata = mapOf()
+                    metadata = structToMap(match.metadata)
                 )
             }
         } catch (e: PineconeException) {
             throw ExternalPineconeException(ErrorType.PINECONE_API_ERROR, e.message, e)
+        }
+    }
+
+    private fun mapToStruct(map: Map<String, String>): Struct {
+        val builder = Struct.newBuilder()
+        map.forEach { (key, value) ->
+            builder.putFields(key, Value.newBuilder().setStringValue(value).build())
+        }
+        return builder.build()
+    }
+
+    private fun structToMap(struct: Struct): Map<String, String> {
+        return struct.fieldsMap.mapValues { (_, value) ->
+            value.stringValue
         }
     }
 }
