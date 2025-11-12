@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: chatbot
+
+cohere:
+  api-key: ${COHERE_API_KEY:}
+  base-url: https://api.cohere.ai/v2
+  model: embed-v4.0
+  input-type: search_document
+  timeout: 30s
+
+pinecone:
+  api-key: ${PINECONE_API_KEY:}
+  index-host: ${PINECONE_INDEX_HOST:}
+  index-name: ${PINECONE_INDEX_NAME:}
+  dimension: 1024
+  top-k: 3
+  timeout: 30s
