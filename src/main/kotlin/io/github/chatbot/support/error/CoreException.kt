@@ -1,6 +1,6 @@
 package io.github.chatbot.support.error
 
-class CoreException(
+open class CoreException(
     val errorType: ErrorType,
     val data: Any? = null,
 ) : RuntimeException(errorType.message)
