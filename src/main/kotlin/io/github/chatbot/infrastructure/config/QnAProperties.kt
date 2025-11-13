@@ -1,0 +1,8 @@
+package io.github.chatbot.infrastructure.config
+
+import org.springframework.boot.context.properties.ConfigurationProperties
+
+@ConfigurationProperties(prefix = "qna")
+data class QnAProperties(
+    val similarityThreshold: Double = 0.75
+)

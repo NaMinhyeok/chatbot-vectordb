@@ -61,7 +61,8 @@ class PineconeVectorService(
                 VectorDocument(
                     id = match.id,
                     vector = match.valuesList.map { it.toDouble() },
-                    metadata = structToMap(match.metadata)
+                    metadata = structToMap(match.metadata),
+                    score = match.score.toDouble()
                 )
             }
         } catch (e: PineconeException) {
