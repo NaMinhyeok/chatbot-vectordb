@@ -3,7 +3,8 @@ package io.github.chatbot.domain
 data class VectorDocument(
     val id: String,
     val vector: List<Double>,
-    val metadata: Map<String, String> = emptyMap()
+    val metadata: Map<String, String> = emptyMap(),
+    val score: Double = 0.0  // Cosine similarity score (0.0~1.0)
 ) {
     init {
         require(id.isNotBlank()) { "ID는 비어있을 수 없습니다" }
@@ -12,7 +13,7 @@ data class VectorDocument(
 
     companion object {
         fun from(id: String, embedding: Embedding, metadata: Map<String, String> = emptyMap()): VectorDocument {
-            return VectorDocument(id, embedding.vector, metadata)
+            return VectorDocument(id, embedding.vector, metadata, 0.0)
         }
     }
 }

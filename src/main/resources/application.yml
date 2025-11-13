@@ -6,6 +6,7 @@ cohere:
   api-key: ${COHERE_API_KEY:}
   base-url: https://api.cohere.ai/v2
   model: embed-v4.0
+  dimension: 1024
   input-type: search_document
   timeout: 30s
 
@@ -16,3 +17,6 @@ pinecone:
   dimension: 1024
   top-k: 3
   timeout: 30s
+
+qna:
+  similarity-threshold: 0.75

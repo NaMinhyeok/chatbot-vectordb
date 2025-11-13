@@ -8,6 +8,7 @@ data class CohereProperties(
     val apiKey: String,
     val baseUrl: String = "https://api.cohere.ai/v2",
     val model: String = "embed-v4.0",
-    val inputType: String = "classification",
+    val dimension: Int = 1024,
+    val inputType: String = "search_query",
     val timeout: Duration = Duration.ofSeconds(30)
 )
