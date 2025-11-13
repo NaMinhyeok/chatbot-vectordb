@@ -1,0 +1,9 @@
+### QnA 등록
+POST http://localhost:8080/admin/qna/v1
+Content-Type: application/json
+
+{
+  "question": "Perso.ai는 어떤 서비스인가요?",
+  "answer": "Perso.ai는 이스트소프트가 개발한 다국어 AI 영상 더빙 플랫폼으로, 누구나 언어의 장벽 없이 영상을 제작하고 공유할 수 있도록 돕는 AI SaaS 서비스입니다."
+}
+
