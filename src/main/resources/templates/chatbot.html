@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perso.ai 챗봇</title>
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+</head>
+<body>
+<div class="container">
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Perso.ai 챗봇</h1>
+            <p>Perso.ai에 대해 궁금한 점을 물어보세요</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- 초기 환영 메시지 -->
+            <div class="message bot-message">
+                <div class="message-content">
+                    <p>안녕하세요! Perso.ai 챗봇입니다. 궁금하신 점을 물어보세요.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <form id="chatForm" class="chat-form">
+                <input
+                        type="text"
+                        id="questionInput"
+                        class="chat-input"
+                        placeholder="질문을 입력하세요..."
+                        autocomplete="off"
+                        required
+                />
+                <button type="submit" class="send-button">전송</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>
