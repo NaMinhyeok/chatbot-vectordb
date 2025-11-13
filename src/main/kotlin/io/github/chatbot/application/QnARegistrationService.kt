@@ -14,7 +14,8 @@ class QnARegistrationService(
 ) {
 
     fun register(qna: QnA): String {
-        val embedding = embeddingRepository.createEmbedding(qna.question)
+        val combinedText = "${qna.question}\n${qna.answer}"
+        val embedding = embeddingRepository.createEmbedding(combinedText)
 
         val documentId = "qna-${UUID.randomUUID()}"
         val vectorDocument = VectorDocument(
