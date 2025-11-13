@@ -2,25 +2,29 @@ package io.github.chatbot.api.controller.chatbot
 
 import io.github.chatbot.application.QnAService
 import io.github.chatbot.support.response.ApiResponse
-import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/v1/chatbot/qna")
+@RequestMapping("/chatbot/qna")
 class QnAController(
     private val qnaService: QnAService
 ) {
 
-    @GetMapping
+    @PostMapping("/v1")
     fun getAnswer(
-        @RequestParam query: String,
+        @RequestBody request: QuestionRequest
     ): ApiResponse<AnswerResponse> {
-        val qna = qnaService.findAnswer(query)
+        val qna = qnaService.findAnswer(request.question)
         return ApiResponse.success(AnswerResponse(qna.answer))
     }
 }
+
+data class QuestionRequest(
+    val question: String
+)
 
 data class AnswerResponse(
     val answer: String
