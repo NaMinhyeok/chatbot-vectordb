@@ -39,8 +39,16 @@ document.addEventListener('DOMContentLoaded', function() {
             removeLoadingMessage(loadingMessageId);
 
             // 봇 응답 추가
-            if (data.result === 'SUCCESS' && data.data && data.data.answer) {
-                addMessage(data.data.answer, 'bot');
+            if (data.result === 'SUCCESS' && data.data) {
+                if (data.data.answer) {
+                    // 답변이 있는 경우
+                    addMessage(data.data.answer, 'bot');
+                } else if (data.data.suggestions && data.data.suggestions.length > 0) {
+                    // 제안 질문이 있는 경우
+                    addSuggestions(data.data.suggestions);
+                } else {
+                    addMessage('죄송합니다. 답변을 찾을 수 없습니다.', 'bot');
+                }
             } else {
                 addMessage('죄송합니다. 답변을 찾을 수 없습니다.', 'bot');
             }
@@ -106,5 +114,43 @@ document.addEventListener('DOMContentLoaded', function() {
         if (loadingMessage) {
             loadingMessage.remove();
         }
+    }
+
+    function addSuggestions(suggestions) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message bot-message';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+
+        // 안내 메시지
+        const introP = document.createElement('p');
+        introP.textContent = '정확한 답변을 찾지 못했습니다. 혹시 이런 질문을 하고 싶으셨나요?';
+        contentDiv.appendChild(introP);
+
+        // 제안 질문 목록
+        const suggestionList = document.createElement('div');
+        suggestionList.className = 'suggestion-list';
+
+        suggestions.forEach((suggestion, index) => {
+            const suggestionItem = document.createElement('div');
+            suggestionItem.className = 'suggestion-item';
+            suggestionItem.textContent = `${index + 1}. ${suggestion.question}`;
+
+            // 클릭 이벤트: 해당 질문으로 다시 검색
+            suggestionItem.addEventListener('click', function() {
+                questionInput.value = suggestion.question;
+                chatForm.dispatchEvent(new Event('submit'));
+            });
+
+            suggestionList.appendChild(suggestionItem);
+        });
+
+        contentDiv.appendChild(suggestionList);
+        messageDiv.appendChild(contentDiv);
+        chatMessages.appendChild(messageDiv);
+
+        // 스크롤을 최하단으로
+        chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 });
