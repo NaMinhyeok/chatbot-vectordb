@@ -82,4 +82,12 @@ class PineconeVectorService(
             value.stringValue
         }
     }
+
+    override fun deleteAll() {
+        try {
+            index.deleteAll(pineconeProperties.indexName)
+        } catch (e: PineconeException) {
+            throw ExternalPineconeException(ErrorType.PINECONE_API_ERROR, e.message, e)
+        }
+    }
 }

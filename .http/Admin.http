@@ -1,0 +1,2 @@
+### Delete All QnA Data
+DELETE http://localhost:8080/admin/qna/v1/all
