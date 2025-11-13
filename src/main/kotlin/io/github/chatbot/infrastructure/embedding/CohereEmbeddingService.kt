@@ -38,6 +38,7 @@ class CohereEmbeddingService(
                     .model(cohereProperties.model)
                     .inputType(EmbedInputType.SEARCH_DOCUMENT)
                     .texts(texts)
+                    .outputDimension(1024)
                     .build()
             ).let {
                 it.embeddings.float.orElseThrow {
