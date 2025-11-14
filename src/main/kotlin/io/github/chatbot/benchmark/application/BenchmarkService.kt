@@ -6,6 +6,7 @@ import io.github.chatbot.benchmark.domain.Difficulty
 import io.github.chatbot.benchmark.domain.TestCase
 import io.github.chatbot.benchmark.domain.TestResult
 import io.github.chatbot.domain.QnAResult
+import io.github.chatbot.infrastructure.config.QnAProperties
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.yaml.snakeyaml.Yaml
@@ -15,7 +16,8 @@ import java.time.format.DateTimeFormatter
 
 @Service
 class BenchmarkService(
-    private val qnaService: QnAService
+    private val qnaService: QnAService,
+    private val qnaProperties: QnAProperties
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val yaml = Yaml()
@@ -30,6 +32,13 @@ class BenchmarkService(
         // 2. 테스트 실행
         val results = testCases.mapIndexed { index, testCase ->
             logger.info("[${index + 1}/${testCases.size}] Testing: ${testCase.query}")
+
+            // Rate limit 준수: Cohere Trial key는 분당 10회 제한 (7초마다 1개 실행)
+            if (index > 0 && qnaProperties.useRerank) {
+                Thread.sleep(7000)
+                logger.debug("⏱️ Rate limit delay (7s)")
+            }
+
             runSingleTest(testCase)
         }
 
