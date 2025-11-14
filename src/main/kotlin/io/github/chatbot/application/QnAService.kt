@@ -22,35 +22,78 @@ class QnAService(
 
     fun findAnswer(question: String): QnAResult {
         val embedding = embeddingRepository.createEmbedding(question)
-        val results = vectorRepository.search(embedding.vector, pineconeProperties.topK)
+        logger.info("Embedding created (dimension: ${embedding.vector.size})")
 
-        require(results.isNotEmpty()) { "검색 결과가 없습니다" }
+        // 2. 벡터 검색 (Top-K)
+        val candidates = vectorRepository.search(embedding.vector, pineconeProperties.topK)
+        require(candidates.isNotEmpty()) { "검색 결과가 없습니다" }
 
-        results.forEachIndexed { index, result ->
+        logger.info("Vector search completed (found: ${candidates.size} candidates)")
+        candidates.forEachIndexed { index, doc ->
             logger.info(
-                """
-                Search Result #${index + 1}:
-                  Question: "$question"
-                  Match: "${result.metadata["question"]}"
-                  Score: ${result.score}
-                """.trimIndent()
+                "  [${index + 1}] score=${
+                    String.format(
+                        "%.4f",
+                        doc.score
+                    )
+                } | question=\"${doc.metadata["question"]}\""
             )
         }
 
-        val bestMatch = results.first()
+        // 3. Rerank (옵션)
+        val finalResults = if (qnaProperties.useRerank && candidates.size > 1) {
+            logger.info("Applying Cohere Rerank...")
+            val documents = candidates.map { it.metadata["answer"] ?: "" }
+            val rerankResults = embeddingRepository.rerank(question, documents, qnaProperties.rerankTopN)
+
+            logger.info("Rerank completed (top-${qnaProperties.rerankTopN}):")
+            rerankResults.forEachIndexed { index, rerank ->
+                val original = candidates[rerank.index]
+                logger.info(
+                    "  [${index + 1}] relevance=${
+                        String.format(
+                            "%.4f",
+                            rerank.relevanceScore
+                        )
+                    } (original_rank=${rerank.index + 1}) | question=\"${original.metadata["question"]}\""
+                )
+            }
+
+            // Rerank 결과로 재정렬
+            rerankResults.map { rerank ->
+                candidates[rerank.index].withScore(rerank.relevanceScore)
+            }
+        } else {
+            logger.info("Rerank disabled or only 1 candidate")
+            candidates
+        }
+
+        // 4. 임계값 체크
+        val bestMatch = finalResults.first()
         val threshold = qnaProperties.similarityThreshold
 
         return if (bestMatch.score >= threshold) {
-            logger.info("Answer found (score: ${bestMatch.score} >= threshold: $threshold)")
+            logger.info("✅ Answer found! (score=${String.format("%.4f", bestMatch.score)} >= threshold=$threshold)")
+            logger.info("  Selected: \"${bestMatch.metadata["question"]}\"")
+            logger.info("=".repeat(80))
             QnAResult.Found(QnA.from(bestMatch))
         } else {
-            logger.info("No confident answer (best score: ${bestMatch.score} < threshold: $threshold)")
-            val suggestions = results.map { result ->
+            logger.warn(
+                "⚠️ Low confidence (best_score=${
+                    String.format(
+                        "%.4f",
+                        bestMatch.score
+                    )
+                } < threshold=$threshold)"
+            )
+            logger.info("  Returning suggestions instead")
+            val suggestions = finalResults.map { doc ->
                 QnASuggestion(
-                    question = result.metadata["question"] ?: "",
-                    score = result.score
+                    question = doc.metadata["question"] ?: "",
+                    score = doc.score
                 )
             }
+            logger.info("=".repeat(80))
             QnAResult.NotFound(suggestions)
         }
     }
