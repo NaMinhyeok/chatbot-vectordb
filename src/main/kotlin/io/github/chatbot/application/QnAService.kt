@@ -39,6 +39,10 @@ class QnAService(
                 } | question=\"${doc.metadata["question"]}\""
             )
         }
+        val threshold = qnaProperties.similarityThreshold
+        if (candidates.first().score < threshold) { // RAG에서 부터 threshold보다 좋은 점수를 못받으면 suggestion
+            return QnAResult.NotFound(candidates.map { QnASuggestion(it.metadata["question"] ?: "", it.score) })
+        }
 
         // 3. Rerank (옵션)
         val finalResults = if (qnaProperties.useRerank && candidates.size > 1) {
@@ -77,31 +81,7 @@ class QnAService(
 
         // 4. 임계값 체크
         val bestMatch = finalResults.first()
-        val threshold = qnaProperties.similarityThreshold
 
-        return if (bestMatch.score >= threshold) {
-            logger.info("✅ Answer found! (score=${String.format("%.4f", bestMatch.score)} >= threshold=$threshold)")
-            logger.info("  Selected: \"${bestMatch.metadata["question"]}\"")
-            logger.info("=".repeat(80))
-            QnAResult.Found(QnA.from(bestMatch), bestMatch.score)
-        } else {
-            logger.warn(
-                "⚠️ Low confidence (best_score=${
-                    String.format(
-                        "%.4f",
-                        bestMatch.score
-                    )
-                } < threshold=$threshold)"
-            )
-            logger.info("  Returning suggestions instead")
-            val suggestions = finalResults.map { doc ->
-                QnASuggestion(
-                    question = doc.metadata["question"] ?: "",
-                    score = doc.score
-                )
-            }
-            logger.info("=".repeat(80))
-            QnAResult.NotFound(suggestions)
-        }
+        return QnAResult.Found(QnA.from(bestMatch),bestMatch.score)
     }
 }
