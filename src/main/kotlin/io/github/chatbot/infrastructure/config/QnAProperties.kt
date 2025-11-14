@@ -4,5 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 
 @ConfigurationProperties(prefix = "qna")
 data class QnAProperties(
-    val similarityThreshold: Double = 0.75
+    val similarityThreshold: Double = 0.75,
+    val useRerank: Boolean = true,
+    val rerankTopN: Int = 3
 )

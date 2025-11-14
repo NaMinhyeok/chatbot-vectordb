@@ -7,6 +7,7 @@ cohere:
   base-url: https://api.cohere.ai/v2
   model: embed-v4.0
   dimension: 1024
+  rerank-model: rerank-multilingual-v3.0
   input-type: search_document
   timeout: 30s
 
@@ -15,8 +16,10 @@ pinecone:
   index-host: ${PINECONE_INDEX_HOST:}
   index-name: ${PINECONE_INDEX_NAME:}
   dimension: 1024
-  top-k: 3
+  top-k: 7
   timeout: 30s
 
 qna:
   similarity-threshold: 0.75
+  use-rerank: true
+  rerank-top-n: 3

@@ -4,11 +4,15 @@ data class VectorDocument(
     val id: String,
     val vector: List<Double>,
     val metadata: Map<String, String> = emptyMap(),
-    val score: Double = 0.0  // Cosine similarity score (0.0~1.0)
+    val score: Double = 0.0
 ) {
     init {
         require(id.isNotBlank()) { "ID는 비어있을 수 없습니다" }
         require(vector.isNotEmpty()) { "벡터는 비어있을 수 없습니다" }
+    }
+
+    fun withScore(newScore: Double): VectorDocument {
+        return copy(score = newScore)
     }
 
     companion object {

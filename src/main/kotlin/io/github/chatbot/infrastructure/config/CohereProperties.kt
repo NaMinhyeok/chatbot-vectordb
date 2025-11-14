@@ -10,5 +10,6 @@ data class CohereProperties(
     val model: String = "embed-v4.0",
     val dimension: Int = 1024,
     val inputType: String = "search_query",
+    val rerankModel: String = "rerank-multilingual-v3.0",
     val timeout: Duration = Duration.ofSeconds(30)
 )

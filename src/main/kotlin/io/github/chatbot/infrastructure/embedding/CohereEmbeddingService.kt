@@ -3,8 +3,10 @@ package io.github.chatbot.infrastructure.embedding
 import com.cohere.api.Cohere
 import com.cohere.api.core.CohereApiException
 import com.cohere.api.resources.v2.requests.V2EmbedRequest
+import com.cohere.api.resources.v2.requests.V2RerankRequest
 import com.cohere.api.types.EmbedInputType
 import io.github.chatbot.domain.Embedding
+import io.github.chatbot.domain.RerankResult
 import io.github.chatbot.domain.repository.EmbeddingRepository
 import io.github.chatbot.infrastructure.config.CohereProperties
 import io.github.chatbot.infrastructure.support.error.CohereException
@@ -29,6 +31,34 @@ class CohereEmbeddingService(
 
         val vectors = requestEmbeddingVectors(texts)
         return vectors.map { Embedding.from(it) }
+    }
+
+    override fun rerank(query: String, documents: List<String>, topN: Int): List<RerankResult> {
+        require(query.isNotBlank()) { "쿼리가 비어있습니다" }
+        require(documents.isNotEmpty()) { "문서 리스트가 비어있습니다" }
+        require(topN > 0) { "topN은 0보다 커야 합니다" }
+
+        try {
+            val response = cohereClient.v2().rerank(
+                V2RerankRequest.builder()
+                    .model(cohereProperties.rerankModel)
+                    .query(query)
+                    .documents(documents)
+                    .topN(topN)
+                    .build()
+            )
+
+            return response.results.map { result ->
+                RerankResult(
+                    index = result.index,
+                    relevanceScore = result.relevanceScore.toDouble()
+                )
+            }
+        } catch (e: CoreException) {
+            throw e
+        } catch (e: CohereApiException) {
+            throw CohereException(ErrorType.COHERE_API_ERROR, e.body(), e.statusCode())
+        }
     }
 
     private fun requestEmbeddingVectors(texts: List<String>): List<List<Double>> {
