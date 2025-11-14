@@ -38,6 +38,9 @@ class CohereEmbeddingService(
         require(documents.isNotEmpty()) { "문서 리스트가 비어있습니다" }
         require(topN > 0) { "topN은 0보다 커야 합니다" }
 
+        // 빈 문자열 검증
+        require(documents.all { it.isNotBlank() }) { "문서에 빈 문자열이 포함되어 있습니다" }
+
         try {
             val response = cohereClient.v2().rerank(
                 V2RerankRequest.builder()
@@ -57,7 +60,10 @@ class CohereEmbeddingService(
         } catch (e: CoreException) {
             throw e
         } catch (e: CohereApiException) {
-            throw CohereException(ErrorType.COHERE_API_ERROR, e.body(), e.statusCode())
+            val errorMessage = "Cohere Rerank API 오류 (status: ${e.statusCode()}, body: ${e.body()})"
+            throw CohereException(ErrorType.COHERE_API_ERROR, errorMessage, e.statusCode())
+        } catch (e: Exception) {
+            throw CohereException(ErrorType.COHERE_API_ERROR, "Rerank 실패: ${e.message}", 500)
         }
     }
 

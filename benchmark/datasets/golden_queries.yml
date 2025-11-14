@@ -1,0 +1,231 @@
+version: "1.0"
+description: "Perso.ai QnA 벤치마크 Golden Dataset"
+created: "2025-11-14"
+total_cases: 39
+
+# 13개 원본 QnA에 대한 변형 테스트 케이스
+test_cases:
+  # QnA #1: Perso.ai는 어떤 서비스인가요?
+  - expected_question: "Perso.ai는 어떤 서비스인가요?"
+    query: "Perso.ai는 어떤 서비스인가요?"
+    should_find: true
+    difficulty: EASY
+    category: "service_overview"
+
+  - expected_question: "Perso.ai는 어떤 서비스인가요?"
+    query: "어떤 서비스인가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "service_overview"
+
+  - expected_question: "Perso.ai는 어떤 서비스인가요?"
+    query: "뭐 하는 곳이에요?"
+    should_find: true
+    difficulty: HARD
+    category: "service_overview"
+
+  # QnA #2: Perso.ai의 주요 기능은 무엇인가요?
+  - expected_question: "Perso.ai의 주요 기능은 무엇인가요?"
+    query: "Perso.ai의 주요 기능은 무엇인가요?"
+    should_find: true
+    difficulty: EASY
+    category: "features"
+
+  - expected_question: "Perso.ai의 주요 기능은 무엇인가요?"
+    query: "주요 기능은 무엇인가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "features"
+
+  - expected_question: "Perso.ai의 주요 기능은 무엇인가요?"
+    query: "주요 기능 알려줘"
+    should_find: true
+    difficulty: HARD
+    category: "features"
+
+  # QnA #3: Perso.ai는 어떤 기술을 사용하나요?
+  - expected_question: "Perso.ai는 어떤 기술을 사용하나요?"
+    query: "어떤 기술을 사용하나요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "technology"
+
+  - expected_question: "Perso.ai는 어떤 기술을 사용하나요?"
+    query: "무슨 기술 써요?"
+    should_find: true
+    difficulty: HARD
+    category: "technology"
+
+  # QnA #4: Perso.ai의 사용자는 어느 정도인가요?
+  - expected_question: "Perso.ai의 사용자는 어느 정도인가요?"
+    query: "사용자는 어느 정도인가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "users"
+
+  - expected_question: "Perso.ai의 사용자는 어느 정도인가요?"
+    query: "사용자 수 얼마나 돼요?"
+    should_find: true
+    difficulty: HARD
+    category: "users"
+
+  # QnA #5: Perso.ai를 사용하는 주요 고객층은 누구인가요?
+  - expected_question: "Perso.ai를 사용하는 주요 고객층은 누구인가요?"
+    query: "주요 고객층은 누구인가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "customers"
+
+  - expected_question: "Perso.ai를 사용하는 주요 고객층은 누구인가요?"
+    query: "누가 주로 써요?"
+    should_find: true
+    difficulty: HARD
+    category: "customers"
+
+  # QnA #6: Perso.ai에서 지원하는 언어는 몇 개인가요?
+  - expected_question: "Perso.ai에서 지원하는 언어는 몇 개인가요?"
+    query: "지원하는 언어는 몇 개인가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "language_support"
+
+  - expected_question: "Perso.ai에서 지원하는 언어는 몇 개인가요?"
+    query: "몇 개 언어 지원해요?"
+    should_find: true
+    difficulty: HARD
+    category: "language_support"
+
+  # QnA #7: Perso.ai의 요금제는 어떻게 구성되어 있나요?
+  - expected_question: "Perso.ai의 요금제는 어떻게 구성되어 있나요?"
+    query: "요금제는 어떻게 구성되어 있나요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "pricing"
+
+  - expected_question: "Perso.ai의 요금제는 어떻게 구성되어 있나요?"
+    query: "요금제 알려줘"
+    should_find: true
+    difficulty: HARD
+    category: "pricing"
+
+  - expected_question: "Perso.ai의 요금제는 어떻게 구성되어 있나요?"
+    query: "얼마예요?"
+    should_find: true
+    difficulty: HARD
+    category: "pricing"
+
+  # QnA #8: Perso.ai는 어떤 기업이 개발했나요?
+  - expected_question: "Perso.ai는 어떤 기업이 개발했나요?"
+    query: "어떤 기업이 개발했나요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "company"
+
+  - expected_question: "Perso.ai는 어떤 기업이 개발했나요?"
+    query: "어느 회사 거예요?"
+    should_find: true
+    difficulty: HARD
+    category: "company"
+
+  # QnA #9: 이스트소프트는 어떤 회사인가요?
+  - expected_question: "이스트소프트는 어떤 회사인가요?"
+    query: "이스트소프트는 어떤 회사인가요?"
+    should_find: true
+    difficulty: EASY
+    category: "company"
+
+  - expected_question: "이스트소프트는 어떤 회사인가요?"
+    query: "이스트소프트 뭐 하는 곳이에요?"
+    should_find: true
+    difficulty: HARD
+    category: "company"
+
+  # QnA #10: Perso.ai의 기술적 강점은 무엇인가요?
+  - expected_question: "Perso.ai의 기술적 강점은 무엇인가요?"
+    query: "기술적 강점은 무엇인가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "strengths"
+
+  - expected_question: "Perso.ai의 기술적 강점은 무엇인가요?"
+    query: "뭐가 좋아요?"
+    should_find: true
+    difficulty: HARD
+    category: "strengths"
+
+  # QnA #11: Perso.ai를 사용하려면 회원가입이 필요한가요?
+  - expected_question: "Perso.ai를 사용하려면 회원가입이 필요한가요?"
+    query: "회원가입이 필요한가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "signup"
+
+  - expected_question: "Perso.ai를 사용하려면 회원가입이 필요한가요?"
+    query: "회원가입 해야 돼요?"
+    should_find: true
+    difficulty: HARD
+    category: "signup"
+
+  - expected_question: "Perso.ai를 사용하려면 회원가입이 필요한가요?"
+    query: "가입 필요해?"
+    should_find: true
+    difficulty: HARD
+    category: "signup"
+
+  # QnA #12: Perso.ai를 이용하려면 영상 편집 지식이 필요한가요?
+  - expected_question: "Perso.ai를 이용하려면 영상 편집 지식이 필요한가요?"
+    query: "영상 편집 지식이 필요한가요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "requirements"
+
+  - expected_question: "Perso.ai를 이용하려면 영상 편집 지식이 필요한가요?"
+    query: "영상 편집 못해도 돼요?"
+    should_find: true
+    difficulty: HARD
+    category: "requirements"
+
+  # QnA #13: Perso.ai 고객센터는 어떻게 문의하나요?
+  - expected_question: "Perso.ai 고객센터는 어떻게 문의하나요?"
+    query: "고객센터는 어떻게 문의하나요?"
+    should_find: true
+    difficulty: MEDIUM
+    category: "support"
+
+  - expected_question: "Perso.ai 고객센터는 어떻게 문의하나요?"
+    query: "문의는 어떻게 해요?"
+    should_find: true
+    difficulty: HARD
+    category: "support"
+
+  - expected_question: "Perso.ai 고객센터는 어떻게 문의하나요?"
+    query: "연락처 알려줘"
+    should_find: true
+    difficulty: HARD
+    category: "support"
+
+# 무관한 질문 (Negative Cases)
+negative_cases:
+  - query: "밥먹고싶어"
+    should_find: false
+    category: "out_of_scope"
+
+  - query: "날씨 어때"
+    should_find: false
+    category: "out_of_scope"
+
+  - query: "ChatGPT 어때?"
+    should_find: false
+    category: "competitor"
+
+  - query: "점심 뭐먹지"
+    should_find: false
+    category: "out_of_scope"
+
+  - query: "삼성전자 주가"
+    should_find: false
+    category: "out_of_scope"
+
+  - query: "안녕"
+    should_find: false
+    category: "greeting"

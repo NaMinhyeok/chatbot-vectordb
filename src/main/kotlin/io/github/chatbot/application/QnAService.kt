@@ -44,24 +44,31 @@ class QnAService(
         val finalResults = if (qnaProperties.useRerank && candidates.size > 1) {
             logger.info("Applying Cohere Rerank...")
             val documents = candidates.map { it.metadata["answer"] ?: "" }
-            val rerankResults = embeddingRepository.rerank(question, documents, qnaProperties.rerankTopN)
 
-            logger.info("Rerank completed (top-${qnaProperties.rerankTopN}):")
-            rerankResults.forEachIndexed { index, rerank ->
-                val original = candidates[rerank.index]
-                logger.info(
-                    "  [${index + 1}] relevance=${
-                        String.format(
-                            "%.4f",
-                            rerank.relevanceScore
-                        )
-                    } (original_rank=${rerank.index + 1}) | question=\"${original.metadata["question"]}\""
-                )
-            }
+            // 빈 문자열 체크
+            if (documents.any { it.isBlank() }) {
+                logger.warn("⚠️ Rerank 건너뜀: 답변이 비어있는 문서 발견")
+                candidates  // Rerank 없이 원본 순서 사용
+            } else {
+                val rerankResults = embeddingRepository.rerank(question, documents, qnaProperties.rerankTopN)
 
-            // Rerank 결과로 재정렬
-            rerankResults.map { rerank ->
-                candidates[rerank.index].withScore(rerank.relevanceScore)
+                logger.info("Rerank completed (top-${qnaProperties.rerankTopN}):")
+                rerankResults.forEachIndexed { index, rerank ->
+                    val original = candidates[rerank.index]
+                    logger.info(
+                        "  [${index + 1}] relevance=${
+                            String.format(
+                                "%.4f",
+                                rerank.relevanceScore
+                            )
+                        } (original_rank=${rerank.index + 1}) | question=\"${original.metadata["question"]}\""
+                    )
+                }
+
+                // Rerank 결과로 재정렬
+                rerankResults.map { rerank ->
+                    candidates[rerank.index].withScore(rerank.relevanceScore)
+                }
             }
         } else {
             logger.info("Rerank disabled or only 1 candidate")
@@ -76,7 +83,7 @@ class QnAService(
             logger.info("✅ Answer found! (score=${String.format("%.4f", bestMatch.score)} >= threshold=$threshold)")
             logger.info("  Selected: \"${bestMatch.metadata["question"]}\"")
             logger.info("=".repeat(80))
-            QnAResult.Found(QnA.from(bestMatch))
+            QnAResult.Found(QnA.from(bestMatch), bestMatch.score)
         } else {
             logger.warn(
                 "⚠️ Low confidence (best_score=${

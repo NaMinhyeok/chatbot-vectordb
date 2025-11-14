@@ -29,6 +29,7 @@ dependencies {
     implementation("io.pinecone:pinecone-client:6.0.0")
     implementation("com.cohere:cohere-java:1.8.1")
     implementation("com.google.protobuf:protobuf-java:4.33.0")
+    implementation("org.yaml:snakeyaml:2.4")
     testImplementation("io.mockk:mockk:1.14.6")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
