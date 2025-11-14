@@ -23,3 +23,11 @@ qna:
   similarity-threshold: 0.75
   use-rerank: true
   rerank-top-n: 3
+  domain-context: Perso.ai
+  auto-inject-context: true
+  domain-keywords:
+    - perso.ai
+    - perso
+    - 페르소
+    - estsoft
+    - 이스트소프트

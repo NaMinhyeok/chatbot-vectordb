@@ -21,7 +21,10 @@ class QnAService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     fun findAnswer(question: String): QnAResult {
-        val embedding = embeddingRepository.createEmbedding(question)
+        logger.info("Original question: \"$question\"")
+
+        val queryForEmbedding = injectContextIfNeeded(question)
+        val embedding = embeddingRepository.createEmbedding(queryForEmbedding)
         logger.info("Embedding created (dimension: ${embedding.vector.size})")
 
         // 2. 벡터 검색 (Top-K)
@@ -95,6 +98,24 @@ class QnAService(
             }
             logger.info("=".repeat(80))
             QnAResult.NotFound(suggestions)
+        }
+    }
+
+    private fun injectContextIfNeeded(question: String): String {
+        return if (qnaProperties.autoInjectContext && !containsAnyDomainKeyword(question)) {
+            "${qnaProperties.domainContext} $question".also {
+                logger.info("Context injected: \"$it\"")
+            }
+        } else {
+            question.also {
+                logger.info("No context injection (domain keyword found or disabled)")
+            }
+        }
+    }
+
+    private fun containsAnyDomainKeyword(text: String): Boolean {
+        return qnaProperties.domainKeywords.any { keyword ->
+            text.contains(keyword, ignoreCase = true)
         }
     }
 }
