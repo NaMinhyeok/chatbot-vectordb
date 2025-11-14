@@ -3,7 +3,7 @@ name: RAG Benchmark
 on:
   pull_request:
     branches:
-      - feature/**
+      - main
     types:
       - opened
       - synchronize
@@ -14,6 +14,10 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 15  # Rate limiting으로 5분 이상 소요 예상
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
 
     steps:
       - name: Checkout code
@@ -38,7 +42,7 @@ jobs:
           PINECONE_INDEX_HOST: ${{ secrets.PINECONE_INDEX_HOST }}
           PINECONE_INDEX_NAME: ${{ secrets.PINECONE_INDEX_NAME }}
         run: |
-          java -jar build/libs/*.jar &
+          java -jar build/libs/chatbot-0.0.1-SNAPSHOT.jar &
           echo $! > app.pid
           echo "Waiting for application to start..."
           for i in {1..30}; do
@@ -80,6 +84,7 @@ jobs:
           retention-days: 30
 
       - name: Comment PR with results
+        if: github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
