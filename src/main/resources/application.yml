@@ -20,6 +20,6 @@ pinecone:
   timeout: 30s
 
 qna:
-  similarity-threshold: 0.75
+  similarity-threshold: 0.6
   use-rerank: true
   rerank-top-n: 3
