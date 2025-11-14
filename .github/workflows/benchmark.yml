@@ -14,6 +14,10 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 15  # Rate limiting으로 5분 이상 소요 예상
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
 
     steps:
       - name: Checkout code
